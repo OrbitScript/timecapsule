@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>timecapsule.dev — write to your future codebase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1410;
+  --ink2: #3d3530;
+  --ink3: #7a6e68;
+  --ink4: #b8afa8;
+  --parchment: #f7f2eb;
+  --parchment2: #ede5d8;
+  --parchment3: #e0d5c5;
+  --cream: #faf6f0;
+  --seal: #8b2c2c;
+  --seal2: #b53a3a;
+  --seal-light: #f5e0e0;
+  --gold: #c9962a;
+  --gold2: #e8b840;
+  --gold-light: #fdf3d8;
+  --moss: #3d5a3e;
+  --moss-light: #e4ede4;
+  --border: rgba(26,20,16,0.12);
+  --border2: rgba(26,20,16,0.22);
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'DM Mono', 'Courier New', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --shadow: 0 2px 20px rgba(26,20,16,0.1), 0 1px 4px rgba(26,20,16,0.08);
+  --shadow-deep: 0 8px 40px rgba(26,20,16,0.18), 0 2px 8px rgba(26,20,16,0.1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.7;
+  min-height: 100vh;
+}
+
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  opacity: 0.025;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0px, transparent 27px, rgba(26,20,16,1) 27px, rgba(26,20,16,1) 28px),
+    repeating-linear-gradient(90deg, transparent 0px, transparent 99%, rgba(26,20,16,0.3) 100%);
+}
+
+/* ─── Header ─────────────────────────────────── */
+header {
+  position: relative; z-index: 10;
+  border-bottom: 2px solid var(--ink);
+  background: var(--cream);
+  padding: 0;
+}
+.header-inner {
+  max-width: 900px; margin: 0 auto;
+  padding: 28px 32px 24px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+}
+.masthead {
+  display: flex; flex-direction: column; gap: 3px;
+}
+.masthead-title {
+  font-family: var(--serif); font-size: 28px; font-weight: 600;
+  letter-spacing: -0.02em; color: var(--ink);
+  display: flex; align-items: center; gap: 12px;
+}
+.masthead-seal {
+  width: 32px; height: 32px; background: var(--seal);
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; color: white; font-size: 15px;
+  flex-shrink: 0; box-shadow: 0 2px 6px rgba(139,44,44,0.4);
+}
+.masthead-sub {
+  font-family: var(--mono); font-size: 11px; font-weight: 300;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
+}
+.header-date {
+  font-family: var(--mono); font-size: 12px; color: var(--ink3);
+  text-align: right; line-height: 1.5;
+}
+
+/* ─── Nav tabs ───────────────────────────────── */
+.nav-strip {
+  border-bottom: 1px solid var(--border2);
+  background: var(--cream);
+  position: sticky; top: 0; z-index: 50;
+}
+.nav-inner {
+  max-width: 900px; margin: 0 auto;
+  padding: 0 32px; display: flex; gap: 0;
+}
+.nav-tab {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 13px 20px; border: none; background: transparent;
+  color: var(--ink3); cursor: pointer; transition: all 0.15s;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.nav-tab:hover { color: var(--ink); }
+.nav-tab.active { color: var(--seal); border-bottom-color: var(--seal); }
+
+/* ─── Pages ──────────────────────────────────── */
+.page { display: none; }
+.page.visible { display: block; }
+
+.page-inner {
+  max-width: 900px; margin: 0 auto;
+  padding: 40px 32px 80px;
+}
+
+/* ─── Write Page ─────────────────────────────── */
+.compose-intro {
+  font-family: var(--serif); font-size: 17px; font-style: italic;
+  color: var(--ink2); max-width: 600px; line-height: 1.8;
+  margin-bottom: 36px; padding-bottom: 36px;
+  border-bottom: 1px solid var(--border);
+}
+
+.field-group { margin-bottom: 28px; }
+.field-label {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink3); margin-bottom: 8px; display: block;
+}
+.field-hint {
+  font-size: 12px; color: var(--ink4); margin-top: 6px; font-style: italic;
+}
+
+input[type="text"], input[type="date"], select {
+  width: 100%; padding: 12px 16px;
+  background: white; border: 1px solid var(--border2);
+  color: var(--ink); font-family: var(--sans); font-size: 14px;
+  outline: none; transition: border-color 0.15s;
+  border-radius: 0;
+  appearance: none; -webkit-appearance: none;
+}
+input:focus, select:focus { border-color: var(--seal); }
+
+.intents-area {
+  width: 100%; min-height: 160px; padding: 16px;
+  background: white; border: 1px solid var(--border2);
+  color: var(--ink); font-family: var(--serif); font-size: 15px;
+  line-height: 1.9; resize: vertical; outline: none;
+  transition: border-color 0.15s;
+}
+.intents-area:focus { border-color: var(--seal); }
+.intents-area::placeholder { color: var(--ink4); font-style: italic; }
+
+.code-area {
+  width: 100%; min-height: 200px; padding: 16px;
+  background: var(--ink); color: #e8e0d4;
+  font-family: var(--mono); font-size: 13px;
+  line-height: 1.7; resize: vertical; outline: none;
+  border: 1px solid var(--ink2); transition: border-color 0.15s;
+  tab-size: 2;
+}
+.code-area:focus { border-color: var(--gold); }
+.code-area::placeholder { color: #6a6058; font-style: italic; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+/* Seal button */
+.btn-seal {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--seal); color: white;
+  font-family: var(--serif); font-size: 16px; font-weight: 600;
+  font-style: italic; padding: 14px 32px;
+  border: none; cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 3px 12px rgba(139,44,44,0.3);
+  letter-spacing: 0.01em;
+}
+.btn-seal:hover { background: var(--seal2); box-shadow: 0 5px 20px rgba(139,44,44,0.4); transform: translateY(-1px); }
+.btn-seal:active { transform: translateY(0); }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--ink2);
+  font-family: var(--mono); font-size: 12px; font-weight: 500;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 11px 20px; border: 1px solid var(--border2);
+  cursor: pointer; transition: all 0.15s;
+}
+.btn-secondary:hover { border-color: var(--ink2); background: var(--parchment2); }
+
+/* ─── Capsules list ───────────────────────────── */
+.capsules-empty {
+  text-align: center; padding: 80px 0;
+  font-family: var(--serif); font-style: italic;
+  color: var(--ink3); font-size: 17px; line-height: 2;
+}
+.capsules-grid { display: flex; flex-direction: column; gap: 16px; }
+
+.capsule-card {
+  background: white; border: 1px solid var(--border);
+  padding: 24px 28px; cursor: pointer;
+  transition: all 0.15s; position: relative;
+  display: flex; gap: 24px; align-items: flex-start;
+  box-shadow: var(--shadow);
+}
+.capsule-card:hover { border-color: var(--border2); box-shadow: var(--shadow-deep); transform: translateY(-1px); }
+.capsule-card.overdue { border-left: 3px solid var(--seal); }
+.capsule-card.future  { border-left: 3px solid var(--gold); }
+.capsule-card.opened  { border-left: 3px solid var(--moss); opacity: 0.75; }
+
+.capsule-icon {
+  width: 44px; height: 44px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; border-radius: 50%;
+  background: var(--parchment2);
+}
+.capsule-card.overdue .capsule-icon { background: var(--seal-light); }
+.capsule-card.future  .capsule-icon { background: var(--gold-light); }
+.capsule-card.opened  .capsule-icon { background: var(--moss-light); }
+
+.capsule-meta { flex: 1; min-width: 0; }
+.capsule-title {
+  font-family: var(--serif); font-size: 18px; font-weight: 600;
+  color: var(--ink); margin-bottom: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.capsule-subtitle {
+  font-size: 13px; color: var(--ink3); margin-bottom: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.capsule-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge {
+  font-family: var(--mono); font-size: 10px; font-weight: 500;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 3px 8px; border: 1px solid transparent;
+}
+.badge-overdue { color: var(--seal); background: var(--seal-light); border-color: rgba(139,44,44,0.2); }
+.badge-future  { color: #8a6a00; background: var(--gold-light); border-color: rgba(201,150,42,0.2); }
+.badge-opened  { color: var(--moss); background: var(--moss-light); border-color: rgba(61,90,62,0.2); }
+.badge-days    { color: var(--ink3); background: var(--parchment2); border-color: var(--border); }
+
+.capsule-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.capsule-date { font-family: var(--mono); font-size: 11px; color: var(--ink4); }
+
+/* ─── Reckoning page ──────────────────────────── */
+.reckoning-header {
+  text-align: center; padding: 32px 0 40px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 40px;
+}
+.reckoning-title {
+  font-family: var(--serif); font-size: 32px; font-style: italic;
+  color: var(--ink); margin-bottom: 8px;
+}
+.reckoning-sub {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink3);
+}
+
+.reckoning-section { margin-bottom: 40px; }
+.section-heading {
+  font-family: var(--mono); font-size: 11px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink3);
+  padding-bottom: 10px; border-bottom: 1px solid var(--border);
+  margin-bottom: 20px; display: flex; justify-content: space-between;
+  align-items: center;
+}
+
+/* Intents verdict */
+.intents-list { display: flex; flex-direction: column; gap: 12px; }
+.intent-row {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 14px 18px; background: white; border: 1px solid var(--border);
+}
+.intent-verdict {
+  width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; margin-top: 1px;
+}
+.verdict-kept    { background: var(--moss-light); color: var(--moss); }
+.verdict-broken  { background: var(--seal-light); color: var(--seal); }
+.verdict-evolved { background: var(--gold-light); color: #8a6a00; }
+.verdict-unknown { background: var(--parchment2); color: var(--ink3); }
+.intent-text { flex: 1; font-family: var(--serif); font-size: 15px; color: var(--ink2); line-height: 1.6; }
+.intent-note { font-family: var(--mono); font-size: 11px; color: var(--ink3); margin-top: 4px; }
+
+/* Score meter */
+.score-display {
+  display: flex; gap: 32px; align-items: center;
+  padding: 28px 32px; background: white; border: 1px solid var(--border);
+  margin-bottom: 28px; box-shadow: var(--shadow);
+}
+.score-number {
+  font-family: var(--serif); font-size: 64px; font-weight: 600;
+  line-height: 1; flex-shrink: 0;
+}
+.score-label {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink3); margin-top: 6px;
+}
+.score-bars { flex: 1; }
+.score-bar-row {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--ink3);
+}
+.score-bar-track {
+  flex: 1; height: 5px; background: var(--parchment3);
+  position: relative; overflow: hidden;
+}
+.score-bar-fill { height: 100%; transition: width 1s cubic-bezier(0.22,1,0.36,1); }
+.bar-kept    { background: var(--moss); }
+.bar-broken  { background: var(--seal); }
+.bar-evolved { background: var(--gold); }
+.score-bar-val { min-width: 24px; text-align: right; }
+
+/* The Eulogy */
+.eulogy-block {
+  background: var(--ink); color: #e8e0d4;
+  padding: 40px 44px;
+  border-left: 4px solid var(--gold);
+  position: relative; margin-bottom: 32px;
+}
+.eulogy-block::before {
+  content: '\201C';
+  font-family: var(--serif); font-size: 80px;
+  color: rgba(201,150,42,0.2); position: absolute;
+  top: 10px; left: 28px; line-height: 1;
+}
+.eulogy-text {
+  font-family: var(--serif); font-size: 18px; font-style: italic;
+  line-height: 1.9; position: relative; z-index: 1;
+}
+.eulogy-lines { display: flex; flex-direction: column; gap: 18px; }
+.eulogy-line { opacity: 0; transform: translateY(6px); transition: all 0.5s ease; }
+.eulogy-line.revealed { opacity: 1; transform: translateY(0); }
+.eulogy-attribution {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: rgba(232,224,212,0.4);
+  margin-top: 24px; text-align: right; position: relative; z-index: 1;
+}
+
+/* Code compare */
+.code-compare {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--border2); border: 1px solid var(--border2);
+  margin-bottom: 4px;
+}
+.code-pane { background: var(--ink); }
+.code-pane-header {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: #7a7068;
+  padding: 10px 16px; border-bottom: 1px solid #2a2520;
+  display: flex; justify-content: space-between;
+}
+.code-pane pre {
+  padding: 16px; font-family: var(--mono); font-size: 12.5px;
+  line-height: 1.7; color: #c8bfb0; overflow-x: auto;
+  white-space: pre-wrap; word-break: break-all;
+  max-height: 300px; overflow-y: auto;
+}
+
+/* Time visualization */
+.timeline-viz {
+  position: relative; padding: 20px 0; margin-bottom: 32px;
+}
+.timeline-line {
+  height: 2px; background: var(--border2);
+  position: relative; margin: 0 24px;
+}
+.timeline-dot {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 12px; height: 12px; border-radius: 50%;
+  border: 2px solid white;
+}
+.timeline-dot.start { left: 0; background: var(--seal); }
+.timeline-dot.end   { background: var(--moss); }
+.timeline-fill {
+  height: 100%; background: linear-gradient(90deg, var(--seal), var(--gold), var(--moss));
+  transition: width 1.2s cubic-bezier(0.22,1,0.36,1);
+}
+.timeline-labels {
+  display: flex; justify-content: space-between;
+  padding: 10px 24px 0; font-family: var(--mono); font-size: 11px; color: var(--ink3);
+}
+
+/* Deletion / sealing animation */
+@keyframes fadeSlide { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+.anim-in { animation: fadeSlide 0.4s ease forwards; }
+@keyframes stampIn { 0% { opacity:0; transform:scale(2) rotate(-10deg); } 60% { transform:scale(0.95) rotate(2deg); } 100% { opacity:1; transform:scale(1) rotate(0deg); } }
+.stamp { animation: stampIn 0.5s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+/* Seal wax overlay */
+.wax-seal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(26,20,16,0.7); place-items: center;
+}
+.wax-seal-overlay.show { display: grid; }
+.wax-circle {
+  width: 140px; height: 140px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--seal2), var(--seal), #5a1a1a);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  box-shadow: 0 8px 40px rgba(139,44,44,0.6), 0 0 0 8px rgba(139,44,44,0.2);
+  color: rgba(255,220,200,0.9);
+  animation: stampIn 0.4s cubic-bezier(0.22,1,0.36,1) forwards;
+}
+.wax-glyph { font-size: 40px; }
+.wax-text { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; margin-top: 6px; opacity: 0.7; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 32px; right: 32px; z-index: 500;
+  background: var(--ink); color: var(--parchment);
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em;
+  padding: 12px 20px; box-shadow: var(--shadow-deep);
+  opacity: 0; transform: translateY(8px);
+  transition: all 0.3s; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 680px) {
+  .header-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .two-col { grid-template-columns: 1fr; }
+  .code-compare { grid-template-columns: 1fr; }
+  .score-display { flex-direction: column; gap: 16px; }
+  .page-inner { padding: 24px 16px 60px; }
+  .eulogy-block { padding: 28px 24px; }
+}
+
+/* Print feel for reckoning */
+@media print {
+  .nav-strip, .btn-seal, .btn-secondary { display: none; }
+  .page { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="wax-seal-overlay" id="waxOverlay" onclick="this.classList.remove('show')">
+  <div class="wax-circle">
+    <div class="wax-glyph">⧖</div>
+    <div class="wax-text">sealed</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="masthead">
+      <div class="masthead-title">
+        <div class="masthead-seal">⧖</div>
+        timecapsule.dev
+      </div>
+      <div class="masthead-sub">write to your future codebase</div>
+    </div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+</header>
+
+<nav class="nav-strip">
+  <div class="nav-inner">
+    <button class="nav-tab active" onclick="showPage('write')">compose</button>
+    <button class="nav-tab" onclick="showPage('capsules')">my capsules</button>
+    <button class="nav-tab" id="reckoningTab" style="display:none" onclick="showPage('reckoning')">open reckoning</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  WRITE PAGE                                 -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page visible" id="page-write">
+<div class="page-inner">
+
+  <p class="compose-intro">
+    Write a letter to your future codebase. Seal your intentions. Set a date.
+    When you return, face the reckoning — a forensic comparison of who you said
+    you'd be, and who you became.
+  </p>
+
+  <div class="field-group">
+    <label class="field-label">capsule title</label>
+    <input type="text" id="capTitle" placeholder="e.g. The authentication refactor, v2 API, The big rewrite…">
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">your intentions — what will this code become?</label>
+    <textarea class="intents-area" id="capIntents" rows="6"
+      placeholder="I intend for this code to be modular, with clear separation of concerns.
+This will never use global state.
+By the time this capsule opens, the auth module will be fully tested.
+The API will be RESTful and versioned properly.
+Performance will be measured and documented…"></textarea>
+    <div class="field-hint">Write one intention per line. Be specific. Be honest. Your future self will read this.</div>
+  </div>
+
+  <div class="field-group">
+    <label class="field-label">current code — paste what exists today</label>
+    <textarea class="code-area" id="capCodeNow" rows="10"
+      placeholder="// paste your current code here — the before"></textarea>
+  </div>
+
+  <div class="two-col">
+    <div class="field-group">
+      <label class="field-label">seal date — when to open this capsule</label>
+      <input type="date" id="capDate">
+      <div class="field-hint">Set a realistic deadline for yourself.</div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">project / language</label>
+      <input type="text" id="capProject" placeholder="e.g. Python · FastAPI backend">
+    </div>
+  </div>
+
+  <div style="display:flex; gap:12px; align-items:center; padding-top:8px">
+    <button class="btn-seal" onclick="sealCapsule()">
+      <span>⧖</span> Seal this capsule
+    </button>
+    <button class="btn-secondary" onclick="loadDemo()">load example</button>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  CAPSULES PAGE                              -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="page-capsules">
+<div class="page-inner">
+
+  <div id="capsulesList"></div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  RECKONING PAGE                             -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="page-reckoning">
+<div class="page-inner" id="reckoningContent"></div>
+</div>
+
+<script>
+// ─── Utilities ────────────────────────────────────────
+const $ = id => document.getElementById(id);
+function toast(msg, dur=3000) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+function formatDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+}
+function daysUntil(iso) {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const target = new Date(iso + 'T00:00:00');
+  return Math.round((target - now) / 86400000);
+}
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ─── Header date ──────────────────────────────────────
+$('headerDate').innerHTML = new Date().toLocaleDateString('en-GB', {
+  weekday:'long', day:'numeric', month:'long', year:'numeric'
+}) + '<br><span style="font-size:10px;opacity:0.5">vol. 1 — no. ' +
+  Math.floor((Date.now() - new Date('2024-01-01')) / 86400000) + '</span>';
+
+// Set default date to 30 days from now
+const d = new Date(); d.setDate(d.getDate() + 30);
+$('capDate').value = d.toISOString().slice(0,10);
+
+// ─── Storage ──────────────────────────────────────────
+function loadCapsules() {
+  try { return JSON.parse(localStorage.getItem('timecapsules') || '[]'); } catch { return []; }
+}
+function saveCapsules(caps) {
+  localStorage.setItem('timecapsules', JSON.stringify(caps));
+}
+
+// ─── Navigation ───────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  $('page-' + name).classList.add('visible');
+  const tabs = document.querySelectorAll('.nav-tab');
+  const map = { write:0, capsules:1, reckoning:2 };
+  const visibleTabs = Array.from(tabs).filter(t => t.style.display !== 'none');
+  const idx = { write:0, capsules:1 }[name];
+  if (idx !== undefined && visibleTabs[idx]) visibleTabs[idx].classList.add('active');
+  if (name === 'capsules') renderCapsulesList();
+}
+
+// ─── Seal a capsule ───────────────────────────────────
+function sealCapsule() {
+  const title    = $('capTitle').value.trim();
+  const intents  = $('capIntents').value.trim();
+  const codeNow  = $('capCodeNow').value.trim();
+  const sealDate = $('capDate').value;
+  const project  = $('capProject').value.trim();
+
+  if (!title)    { toast('Give your capsule a title.'); return; }
+  if (!intents)  { toast('Write at least one intention.'); return; }
+  if (!sealDate) { toast('Choose a seal date.'); return; }
+
+  const caps = loadCapsules();
+  const cap = {
+    id:        Date.now().toString(),
+    title, intents, codeNow, sealDate, project,
+    createdAt: new Date().toISOString().slice(0,10),
+    status:    'sealed',
+    reckoningCode: '',
+    reckoningDate: '',
+    score: null,
+  };
+  caps.push(cap);
+  saveCapsules(caps);
+
+  // Wax seal animation
+  $('waxOverlay').classList.add('show');
+  setTimeout(() => $('waxOverlay').classList.remove('show'), 1800);
+
+  // Clear form
+  $('capTitle').value = '';
+  $('capIntents').value = '';
+  $('capCodeNow').value = '';
+  $('capProject').value = '';
+  const nd = new Date(); nd.setDate(nd.getDate() + 30);
+  $('capDate').value = nd.toISOString().slice(0,10);
+
+  setTimeout(() => showPage('capsules'), 2000);
+}
+
+// ─── Render capsule list ──────────────────────────────
+function renderCapsulesList() {
+  const caps = loadCapsules();
+  const el = $('capsulesList');
+
+  if (!caps.length) {
+    el.innerHTML = `<div class="capsules-empty">
+      No capsules sealed yet.<br>
+      <span style="font-size:14px">Compose your first letter to your future codebase.</span>
+    </div>`;
+    return;
+  }
+
+  const sorted = [...caps].reverse();
+  el.innerHTML = `<div class="capsules-grid">` + sorted.map(cap => {
+    const days = daysUntil(cap.sealDate);
+    const isOverdue = days < 0 && cap.status === 'sealed';
+    const isOpened  = cap.status === 'opened';
+    const cls = isOpened ? 'opened' : isOverdue ? 'overdue' : 'future';
+    const icon = isOpened ? '✓' : isOverdue ? '⚠' : '⧖';
+    let badge = '';
+    if (isOpened)  badge = `<span class="badge badge-opened">opened</span>`;
+    else if (isOverdue) badge = `<span class="badge badge-overdue">overdue</span><span class="badge badge-days">${Math.abs(days)}d past due</span>`;
+    else badge = `<span class="badge badge-future">sealed</span><span class="badge badge-days">opens in ${days}d</span>`;
+
+    const subtitle = cap.project
+      ? `${cap.project} · sealed ${formatDate(cap.createdAt)}`
+      : `Sealed ${formatDate(cap.createdAt)}`;
+
+    const actionBtn = isOpened
+      ? `<button class="btn-secondary" style="font-size:10px;padding:8px 12px" onclick="event.stopPropagation();openReckoning('${cap.id}')">read reckoning</button>`
+      : `<button class="btn-secondary" style="font-size:10px;padding:8px 12px" onclick="event.stopPropagation();beginReckoning('${cap.id}')">open now</button>`;
+
+    return `<div class="capsule-card ${cls} anim-in" onclick="beginReckoning('${cap.id}')">
+      <div class="capsule-icon">${icon}</div>
+      <div class="capsule-meta">
+        <div class="capsule-title">${esc(cap.title)}</div>
+        <div class="capsule-subtitle">${esc(subtitle)}</div>
+        <div class="capsule-badges">${badge}</div>
+      </div>
+      <div class="capsule-actions">
+        <div class="capsule-date">${formatDate(cap.sealDate)}</div>
+        ${actionBtn}
+        <button class="btn-secondary" style="font-size:10px;padding:8px 12px;color:var(--ink4)" onclick="event.stopPropagation();deleteCapsule('${cap.id}')">delete</button>
+      </div>
+    </div>`;
+  }).join('') + `</div>`;
+}
+
+function deleteCapsule(id) {
+  if (!confirm('Delete this capsule permanently?')) return;
+  saveCapsules(loadCapsules().filter(c => c.id !== id));
+  renderCapsulesList();
+  toast('Capsule deleted.');
+}
+
+// ─── Begin reckoning ──────────────────────────────────
+function beginReckoning(id) {
+  const caps = loadCapsules();
+  const cap  = caps.find(c => c.id === id);
+  if (!cap) return;
+
+  if (cap.status === 'opened') { openReckoning(id); return; }
+
+  // Build reckoning input UI
+  $('reckoningContent').innerHTML = `
+    <div class="reckoning-header anim-in">
+      <div class="reckoning-title">The Reckoning</div>
+      <div class="reckoning-sub">${esc(cap.title)} · sealed ${formatDate(cap.createdAt)}</div>
+    </div>
+
+    <p style="font-family:var(--serif);font-style:italic;color:var(--ink2);font-size:16px;margin-bottom:32px;line-height:1.9">
+      On <strong>${formatDate(cap.createdAt)}</strong>, you made promises to your future codebase.
+      Paste what it looks like today, and face your reckoning.
+    </p>
+
+    <div class="field-group">
+      <label class="field-label">paste your current code — what it looks like today</label>
+      <textarea class="code-area" id="reckoningCode" rows="12"
+        placeholder="// paste your current code here — the after"></textarea>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn-seal" onclick="submitReckoning('${id}')">
+        <span>⧖</span> Face the reckoning
+      </button>
+      <button class="btn-secondary" onclick="showPage('capsules')">back</button>
+    </div>
+  `;
+
+  $('reckoningTab').style.display = 'block';
+  showPage('reckoning');
+}
+
+// ─── Submit reckoning ─────────────────────────────────
+function submitReckoning(id) {
+  const code = $('reckoningCode')?.value?.trim() || '';
+  const caps  = loadCapsules();
+  const cap   = caps.find(c => c.id === id);
+  if (!cap) return;
+
+  cap.status         = 'opened';
+  cap.reckoningCode  = code;
+  cap.reckoningDate  = new Date().toISOString().slice(0,10);
+
+  // Analyze intents
+  const intents = cap.intents.split('\n').filter(l => l.trim());
+  const analysis = intents.map(intent => analyzeIntent(intent, cap.codeNow, code));
+  const kept    = analysis.filter(a => a.verdict === 'kept').length;
+  const broken  = analysis.filter(a => a.verdict === 'broken').length;
+  const evolved = analysis.filter(a => a.verdict === 'evolved').length;
+  const total   = intents.length;
+  cap.score = { kept, broken, evolved, unknown: total - kept - broken - evolved, total };
+  cap.analysis = analysis;
+  cap.eulogy   = generateEulogy(cap, analysis);
+
+  saveCapsules(caps);
+  openReckoning(id);
+}
+
+// ─── Heuristic intent analysis ────────────────────────
+function analyzeIntent(intent, codeBefore, codeAfter) {
+  const lower    = intent.toLowerCase();
+  const afterLow = (codeAfter || '').toLowerCase();
+  const beforeLow = (codeBefore || '').toLowerCase();
+
+  // Patterns: what was promised?
+  const promises = {
+    noGlobal:   /\b(no|never|avoid|remove)\b.*\bglobal\b/.test(lower),
+    tested:     /\b(test|spec|coverage|unit)\b/.test(lower),
+    modular:    /\b(modular|module|separation|decouple|separate)\b/.test(lower),
+    performance:/\b(performance|fast|optimiz|speed|benchmark)\b/.test(lower),
+    documented: /\b(document|comment|doc|readme)\b/.test(lower),
+    refactored: /\b(refactor|clean|simplif|reorganiz)\b/.test(lower),
+    typed:      /\b(typed|type hints|typescript|annotations)\b/.test(lower),
+    api:        /\b(api|endpoint|rest|versioned?)\b/.test(lower),
+    async:      /\b(async|await|concurrent|parallel)\b/.test(lower),
+    error:      /\b(error.handl|exception|try.catch|robust)\b/.test(lower),
+  };
+
+  let verdict  = 'unknown';
+  let note     = 'Could not automatically verify this intent.';
+
+  if (!codeAfter) {
+    verdict = 'unknown'; note = 'No code submitted for comparison.';
+  } else if (promises.noGlobal) {
+    const hasGlobal = /\bglobal\s+\w|\bwindow\.\w|\bGLOBAL\b/.test(afterLow);
+    verdict = hasGlobal ? 'broken' : 'kept';
+    note    = hasGlobal ? 'Global state detected in current code.' : 'No global state found.';
+  } else if (promises.tested) {
+    const hasTests = /\btest_\w|\bit\(|\bdescribe\(|\bassert\b|\.test\b|\.spec\b/.test(afterLow);
+    verdict = hasTests ? 'kept' : 'broken';
+    note    = hasTests ? 'Test patterns detected.' : 'No test patterns found.';
+  } else if (promises.modular) {
+    const hasModules = /\bimport\b|\bexport\b|\bmodule\b|\brequire\b|class\s+\w/.test(afterLow);
+    const moreModular = afterLow.split('\n').length < beforeLow.split('\n').length * 1.5;
+    verdict = hasModules ? (moreModular ? 'kept' : 'evolved') : 'unknown';
+    note    = hasModules ? 'Module/class patterns present.' : 'Cannot verify modularity automatically.';
+  } else if (promises.async) {
+    const hasAsync = /\basync\b|\bawait\b|\bpromise\b/.test(afterLow);
+    const hadAsync = /\basync\b|\bawait\b|\bpromise\b/.test(beforeLow);
+    verdict = hasAsync ? (hadAsync ? 'evolved' : 'kept') : 'unknown';
+    note    = hasAsync ? 'Async patterns detected.' : 'No async patterns found.';
+  } else if (promises.documented) {
+    const docRatio = (afterLow.match(/\/\/|\/\*|#\s|\*\s/g) || []).length / Math.max(codeAfter.split('\n').length, 1);
+    verdict = docRatio > 0.1 ? 'kept' : 'broken';
+    note    = `Comment density: ${Math.round(docRatio * 100)}%`;
+  } else if (promises.typed) {
+    const hasTypes = /:\s*(str|int|float|bool|list|dict|Any|Optional)|<[A-Z]|interface\s|type\s+\w/.test(afterLow);
+    verdict = hasTypes ? 'kept' : 'broken';
+    note    = hasTypes ? 'Type annotations detected.' : 'No type annotations found.';
+  } else if (promises.error) {
+    const hasErrorH = /try\s*\{|except\s|\.catch\(|error\s*=>/.test(afterLow);
+    verdict = hasErrorH ? 'kept' : 'unknown';
+    note    = hasErrorH ? 'Error handling patterns found.' : 'Cannot verify error handling.';
+  } else {
+    // Fuzzy: did the code grow or shrink?
+    const sizeDelta = codeAfter.length - (codeBefore || '').length;
+    if (Math.abs(sizeDelta) > 200) {
+      verdict = 'evolved';
+      note    = sizeDelta > 0 ? 'Code grew significantly — intent may have evolved.' : 'Code shrunk — simplification occurred.';
+    } else {
+      verdict = 'unknown';
+      note    = 'Could not automatically verify.';
+    }
+  }
+
+  return { intent, verdict, note };
+}
+
+// ─── Generate eulogy ──────────────────────────────────
+function generateEulogy(cap, analysis) {
+  const { kept, broken, evolved, total } = cap.score;
+  const lines = [];
+  const dateStr = formatDate(cap.createdAt);
+  const days    = Math.abs(daysUntil(cap.sealDate));
+
+  lines.push(`On ${dateStr}, you made ${total} promise${total !== 1 ? 's' : ''} to your future codebase.`);
+
+  if (broken === 0 && kept > 0) {
+    lines.push(`Against all odds, you kept every single one. This is rare. This is something.`);
+  } else if (broken > kept) {
+    lines.push(`${broken} of those promises did not survive contact with reality.`);
+    // Find the most dramatic broken promise
+    const b = analysis.find(a => a.verdict === 'broken');
+    if (b) lines.push(`You promised: "${b.intent.trim()}". The code tells a different story.`);
+  } else if (kept > broken) {
+    lines.push(`You kept ${kept} of them. That is more than most.`);
+  }
+
+  if (evolved > 0) {
+    lines.push(`${evolved} intention${evolved !== 1 ? 's' : ''} did not break — ${evolved !== 1 ? 'they' : 'it'} evolved. Perhaps that is the more honest outcome.`);
+  }
+
+  const linesA = (cap.codeNow || '').split('\n').length;
+  const linesB = (cap.reckoningCode || '').split('\n').length;
+  const delta  = linesB - linesA;
+  if (Math.abs(delta) > 5) {
+    lines.push(
+      delta > 0
+        ? `The codebase grew by ${Math.abs(delta)} lines. Complexity accumulates. It always does.`
+        : `The codebase shrank by ${Math.abs(delta)} lines. Deletion is the hardest form of courage.`
+    );
+  }
+
+  const honesty = Math.round(((kept + evolved * 0.5) / Math.max(total, 1)) * 100);
+  if (honesty >= 80)       lines.push(`Your architectural honesty score: ${honesty}%. Your future self owes your past self a drink.`);
+  else if (honesty >= 50)  lines.push(`Your architectural honesty score: ${honesty}%. Close enough to hurt. Far enough to learn from.`);
+  else if (honesty >= 20)  lines.push(`Your architectural honesty score: ${honesty}%. This is not a failure. This is data.`);
+  else                     lines.push(`Your architectural honesty score: ${honesty}%. The gap between intention and reality is where all software lives.`);
+
+  return lines;
+}
+
+// ─── Open reckoning display ───────────────────────────
+function openReckoning(id) {
+  const caps = loadCapsules();
+  const cap  = caps.find(c => c.id === id);
+  if (!cap || !cap.analysis) return;
+
+  const { kept, broken, evolved, unknown, total } = cap.score;
+  const honesty = Math.round(((kept + evolved * 0.5) / Math.max(total, 1)) * 100);
+  const scoreColor = honesty >= 70 ? 'var(--moss)' : honesty >= 40 ? 'var(--gold)' : 'var(--seal)';
+
+  const verdictsHtml = cap.analysis.map(a => {
+    const vmap = { kept: '✓', broken: '✗', evolved: '~', unknown: '?' };
+    const cmap = { kept: 'verdict-kept', broken: 'verdict-broken', evolved: 'verdict-evolved', unknown: 'verdict-unknown' };
+    const nmap = { kept: 'kept', broken: 'broken', evolved: 'evolved into something else', unknown: 'unverifiable' };
+    return `<div class="intent-row anim-in">
+      <div class="intent-verdict ${cmap[a.verdict]}">${vmap[a.verdict]}</div>
+      <div>
+        <div class="intent-text">${esc(a.intent.trim())}</div>
+        <div class="intent-note">${nmap[a.verdict]} — ${esc(a.note)}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const eulogyHtml = (cap.eulogy || []).map((line, i) =>
+    `<div class="eulogy-line" style="transition-delay:${i * 0.15}s">${esc(line)}</div>`
+  ).join('');
+
+  const daysLapsed = Math.abs(daysUntil(cap.createdAt) - daysUntil(cap.sealDate));
+  const timelinePos = Math.min(100, Math.max(5, ((new Date() - new Date(cap.createdAt)) /
+    (new Date(cap.sealDate) - new Date(cap.createdAt))) * 100));
+
+  $('reckoningContent').innerHTML = `
+    <div class="reckoning-header anim-in">
+      <div class="reckoning-title">The Reckoning</div>
+      <div class="reckoning-sub">${esc(cap.title)}${cap.project ? ' · ' + esc(cap.project) : ''}</div>
+    </div>
+
+    <div class="reckoning-section">
+      <div class="section-heading">
+        <span>time elapsed</span>
+        <span>${formatDate(cap.createdAt)} → ${formatDate(cap.reckoningDate || cap.sealDate)}</span>
+      </div>
+      <div class="timeline-viz">
+        <div class="timeline-line">
+          <div class="timeline-dot start"></div>
+          <div class="timeline-fill" id="timelineFill" style="width:0%"></div>
+          <div class="timeline-dot end" id="timelineDot" style="left:0%"></div>
+        </div>
+        <div class="timeline-labels">
+          <span>sealed ${formatDate(cap.createdAt)}</span>
+          <span>opened ${formatDate(cap.reckoningDate || cap.sealDate)}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="reckoning-section">
+      <div class="section-heading"><span>architectural honesty</span><span>${honesty}%</span></div>
+      <div class="score-display">
+        <div>
+          <div class="score-number" style="color:${scoreColor}">${honesty}</div>
+          <div class="score-label">honesty score</div>
+        </div>
+        <div class="score-bars">
+          <div class="score-bar-row">
+            <span style="min-width:64px">kept</span>
+            <div class="score-bar-track">
+              <div class="score-bar-fill bar-kept" id="barKept" style="width:0%"></div>
+            </div>
+            <span class="score-bar-val">${kept}</span>
+          </div>
+          <div class="score-bar-row">
+            <span style="min-width:64px">evolved</span>
+            <div class="score-bar-track">
+              <div class="score-bar-fill bar-evolved" id="barEvolved" style="width:0%"></div>
+            </div>
+            <span class="score-bar-val">${evolved}</span>
+          </div>
+          <div class="score-bar-row">
+            <span style="min-width:64px">broken</span>
+            <div class="score-bar-track">
+              <div class="score-bar-fill bar-broken" id="barBroken" style="width:0%"></div>
+            </div>
+            <span class="score-bar-val">${broken}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reckoning-section">
+      <div class="section-heading"><span>your intentions — verdict</span><span>${total} promises</span></div>
+      <div class="intents-list">${verdictsHtml}</div>
+    </div>
+
+    <div class="reckoning-section">
+      <div class="section-heading"><span>technical eulogy</span></div>
+      <div class="eulogy-block">
+        <div class="eulogy-text">
+          <div class="eulogy-lines" id="eulogyLines">${eulogyHtml}</div>
+        </div>
+        <div class="eulogy-attribution">— timecapsule.dev · ${formatDate(cap.reckoningDate || new Date().toISOString().slice(0,10))}</div>
+      </div>
+    </div>
+
+    ${cap.codeNow || cap.reckoningCode ? `
+    <div class="reckoning-section">
+      <div class="section-heading"><span>code — before &amp; after</span></div>
+      <div class="code-compare">
+        <div class="code-pane">
+          <div class="code-pane-header"><span>then — ${formatDate(cap.createdAt)}</span><span>${(cap.codeNow||'').split('\n').length} lines</span></div>
+          <pre>${esc(cap.codeNow || '(no code sealed)')}</pre>
+        </div>
+        <div class="code-pane">
+          <div class="code-pane-header"><span>now — ${formatDate(cap.reckoningDate)}</span><span>${(cap.reckoningCode||'').split('\n').length} lines</span></div>
+          <pre>${esc(cap.reckoningCode || '(no code submitted)')}</pre>
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn-secondary" onclick="showPage('capsules')">← back to capsules</button>
+      <button class="btn-secondary" onclick="exportReckoning('${id}')">export as text</button>
+    </div>
+  `;
+
+  $('reckoningTab').style.display = 'block';
+  showPage('reckoning');
+
+  // Animate bars and timeline after render
+  requestAnimationFrame(() => setTimeout(() => {
+    const pct = n => Math.round((n / Math.max(total, 1)) * 100) + '%';
+    const bk = $('barKept');    if (bk) bk.style.width = pct(kept);
+    const be = $('barEvolved'); if (be) be.style.width = pct(evolved);
+    const bb = $('barBroken');  if (bb) bb.style.width = pct(broken);
+    const tf = $('timelineFill'); if (tf) tf.style.width = timelinePos + '%';
+    const td = $('timelineDot');  if (td) td.style.left = timelinePos + '%';
+    // Reveal eulogy lines
+    document.querySelectorAll('.eulogy-line').forEach((el, i) => {
+      setTimeout(() => el.classList.add('revealed'), 300 + i * 200);
+    });
+  }, 100));
+}
+
+// ─── Export reckoning ─────────────────────────────────
+function exportReckoning(id) {
+  const cap = loadCapsules().find(c => c.id === id);
+  if (!cap) return;
+  const { kept, broken, evolved, total } = cap.score;
+  let txt = `TIMECAPSULE RECKONING\n${'═'.repeat(50)}\n`;
+  txt += `Title:   ${cap.title}\n`;
+  txt += `Sealed:  ${formatDate(cap.createdAt)}\n`;
+  txt += `Opened:  ${formatDate(cap.reckoningDate)}\n`;
+  txt += `Score:   ${Math.round(((kept + evolved*0.5)/Math.max(total,1))*100)}% architectural honesty\n\n`;
+  txt += `INTENTIONS\n${'─'.repeat(40)}\n`;
+  cap.analysis.forEach(a => {
+    const sym = {kept:'✓',broken:'✗',evolved:'~',unknown:'?'}[a.verdict];
+    txt += `${sym} ${a.intent.trim()}\n  → ${a.note}\n\n`;
+  });
+  txt += `TECHNICAL EULOGY\n${'─'.repeat(40)}\n`;
+  (cap.eulogy || []).forEach(l => txt += l + '\n');
+  txt += `\n${'═'.repeat(50)}\ntimecapsule.dev\n`;
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(txt);
+  a.download = `reckoning-${cap.title.toLowerCase().replace(/\s+/g,'-')}.txt`;
+  a.click();
+  toast('Reckoning exported.');
+}
+
+// ─── Load demo ────────────────────────────────────────
+function loadDemo() {
+  $('capTitle').value   = 'The authentication refactor';
+  $('capProject').value = 'Python · FastAPI';
+  $('capIntents').value = `I intend for this code to be fully modular with no shared state between auth handlers.
+This will never use global variables.
+By the time this capsule opens, every endpoint will have type annotations.
+The error handling will be comprehensive — no bare except clauses.
+Tests will cover at least the happy path for login and token refresh.
+The code will be simpler than what exists today.`;
+  $('capCodeNow').value = `# auth.py — current state (messy)
+import jwt
+global_user_cache = {}
+
+def login(username, password):
+    try:
+        user = db.query("SELECT * FROM users WHERE username = ?", username)
+        if check_password(password, user['hash']):
+            token = jwt.encode({'user': username}, SECRET)
+            global_user_cache[username] = user
+            return token
+    except:
+        pass
+    return None
+
+def get_current_user(token):
+    try:
+        data = jwt.decode(token, SECRET)
+        username = data['user']
+        if username in global_user_cache:
+            return global_user_cache[username]
+        return db.query("SELECT * FROM users WHERE username = ?", username)
+    except:
+        return None`;
+
+  const nd = new Date(); nd.setDate(nd.getDate() + 14);
+  $('capDate').value = nd.toISOString().slice(0,10);
+  toast('Demo loaded — review and seal.');
+}
+</script>
+</body>
+</html>
